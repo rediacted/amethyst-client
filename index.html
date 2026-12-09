@@ -43,7 +43,28 @@
         <button id="dismissNotice" aria-label="Dismiss notice">×</button>
       </div>
 
-      <div class="content-heading">
+      <section id="playPanel" class="play-panel" hidden>
+        <div class="play-heading">
+          <div>
+            <div class="eyebrow">AMETHYST CLIENT <span>/</span> EAGLERCRAFT 26.2</div>
+            <h1>Play <em>Minecraft</em></h1>
+            <p>Launch the browser client inside AMETHYST. Click the game to give it keyboard and mouse focus.</p>
+          </div>
+          <span class="build-tag"><span class="pulse"></span> EXTERNAL CLIENT</span>
+        </div>
+        <div class="game-toolbar">
+          <label for="gameUrl">Game address</label>
+          <input id="gameUrl" type="url" spellcheck="false" value="https://eaglercraft-26-2-u1-cdn.u2471966200.workers.dev/eaglercraft-26.2-u1.html?v=u1" aria-label="Eaglercraft client URL">
+          <button class="primary-button" id="loadGame" type="button">Load client</button>
+          <a class="secondary-button" id="openGame" href="https://eaglercraft-26-2-u1-cdn.u2471966200.workers.dev/eaglercraft-26.2-u1.html?v=u1" target="_blank" rel="noopener noreferrer">Open separately ↗</a>
+        </div>
+        <div class="game-stage">
+          <iframe id="gameFrame" title="Eaglercraft 26.2 game" src="https://eaglercraft-26-2-u1-cdn.u2471966200.workers.dev/eaglercraft-26.2-u1.html?v=u1" allow="fullscreen; autoplay; gamepad; microphone; clipboard-read; clipboard-write" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+        </div>
+        <p class="game-hint">If the game does not appear here, use <strong>Open separately</strong>. Some school networks block the external game host. The frame loads a separately hosted Eaglercraft 26.2 build; the AMETHYST module toggles are not connected to the game yet.</p>
+      </section>
+
+      <div class="content-heading" id="contentHeading">
         <div>
           <div class="eyebrow">AMETHYST CLIENT <span>/</span> <span id="categoryEyebrow">COMBAT</span></div>
           <h1 id="categoryTitle">Combat</h1>
