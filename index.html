@@ -2,120 +2,76 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#110d1c">
-  <meta name="description" content="AMETHYST — Eaglercraft 26.2 client project preview">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#100d18">
+  <meta name="description" content="AMETHYST — Eaglercraft 26.2 client interface preview">
   <title>AMETHYST Client</title>
   <link rel="icon" href="assets/amethyst.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <div class="app-shell">
-    <aside class="sidebar">
-      <a class="brand" href="#" aria-label="Amethyst home">
-        <span class="brand-mark"><img src="assets/amethyst.svg" alt=""></span>
-        <span class="brand-copy"><strong>AMETHYST</strong><small>CLIENT PROJECT</small></span>
+  <div class="app">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Amethyst Client home">
+        <span class="brand-icon"><img src="assets/amethyst.svg" alt=""></span>
+        <span>AMETHYST</span>
       </a>
-
-      <div class="side-label">WORKSPACE</div>
-      <button class="nav-item active" data-view="modules"><span class="nav-icon">◈</span> Modules</button>
-      <button class="nav-item" data-view="hud"><span class="nav-icon">▦</span> HUD preview</button>
-      <button class="nav-item" data-view="settings"><span class="nav-icon">⚙</span> Settings</button>
-
-      <div class="side-label roadmap-label">ROADMAP</div>
-      <div class="roadmap-item"><span class="roadmap-dot ready"></span> Client interface</div>
-      <div class="roadmap-item"><span class="roadmap-dot ready"></span> Module registry</div>
-      <div class="roadmap-item"><span class="roadmap-dot pending"></span> Eaglercraft adapter</div>
-      <div class="roadmap-item"><span class="roadmap-dot pending"></span> In-game HUD</div>
-
-      <div class="sidebar-bottom">
-        <div class="build-card">
-          <span class="build-orb"></span>
-          <div><strong>AMETHYST Alpha</strong><small>Eaglercraft 26.2 target</small></div>
-        </div>
-        <span class="version">BUILD 0.1.0 · PREVIEW</span>
-      </div>
-    </aside>
+      <nav class="category-tabs" id="categoryTabs" aria-label="Module categories">
+        <button class="category active" data-category="Combat">Combat</button>
+        <button class="category" data-category="Visual">Visual</button>
+        <button class="category" data-category="Movement">Movement</button>
+        <button class="category" data-category="Player">Player</button>
+        <button class="category" data-category="Misc">Misc</button>
+        <button class="category" data-category="HUD">HUD</button>
+        <button class="category" data-category="Config">Config</button>
+        <button class="category" data-category="Cloud">Cloud</button>
+        <button class="category" data-category="ClickGUI">ClickGUI</button>
+      </nav>
+      <div class="top-status"><span class="pulse"></span> PREVIEW</div>
+    </header>
 
     <main class="main">
-      <header class="topbar">
-        <div class="breadcrumbs"><span>AMETHYST</span><i>/</i><strong id="crumb">Modules</strong></div>
-        <div class="top-actions">
-          <span class="status-pill"><span class="status-dot"></span> Interface preview</span>
-          <button class="icon-button" id="menuKey" title="Menu key: Right Shift">⌘ <span>Right Shift</span></button>
-        </div>
-      </header>
+      <div class="search-wrap">
+        <span class="search-icon" aria-hidden="true">⌕</span>
+        <input id="searchInput" type="search" placeholder="search modules..." autocomplete="off" aria-label="Search modules">
+        <kbd>CTRL K</kbd>
+      </div>
 
-      <section class="page page-active" id="modulesPage">
-        <div class="hero">
-          <div>
-            <div class="eyebrow"><span class="eyebrow-line"></span> EAGLERCRAFT 26.2</div>
-            <h1>Client <em>modules</em></h1>
-            <p class="hero-copy">Your tools, your layout. Configure the AMETHYST interface and preview the HUD.</p>
-          </div>
-          <div class="hero-crystal"><img src="assets/amethyst.svg" alt=""></div>
-        </div>
+      <div class="notice" id="previewNotice">
+        <span class="notice-mark">i</span>
+        <span><strong>Interface preview only.</strong> Module toggles and settings are saved in this browser; they are not yet connected to the Eaglercraft game runtime.</span>
+        <button id="dismissNotice" aria-label="Dismiss notice">×</button>
+      </div>
 
-        <div class="notice">
-          <span class="notice-icon">i</span>
-          <p><strong>Preview build:</strong> These controls demonstrate the client interface. They are not connected to a running Minecraft game yet.</p>
-          <button id="dismissNotice" aria-label="Dismiss notice">×</button>
+      <div class="content-heading">
+        <div>
+          <div class="eyebrow">AMETHYST CLIENT <span>/</span> <span id="categoryEyebrow">COMBAT</span></div>
+          <h1 id="categoryTitle">Combat</h1>
+          <p id="categoryDescription">Configure combat module preferences.</p>
         </div>
+        <div class="module-summary"><strong id="enabledCount">0</strong><span> enabled</span></div>
+      </div>
 
-        <div class="toolbar">
-          <div class="search-wrap"><span>⌕</span><input id="search" type="search" placeholder="Search modules..." autocomplete="off"></div>
-          <div class="filter-tabs" id="filters">
-            <button class="filter active" data-filter="All">All</button>
-            <button class="filter" data-filter="HUD">HUD</button>
-            <button class="filter" data-filter="Visual">Visual</button>
-            <button class="filter" data-filter="Utility">Utility</button>
-          </div>
-        </div>
+      <section id="moduleGrid" class="module-grid" aria-live="polite"></section>
+      <section id="specialPanel" class="special-panel" hidden></section>
 
-        <div class="section-heading">
-          <div><h2>Module library</h2><p>Enable items to see them in the preview HUD.</p></div>
-          <div class="module-count"><strong id="enabledCount">0</strong><span> / <span id="totalCount">0</span> enabled</span></div>
-        </div>
-        <div class="module-grid" id="moduleGrid"></div>
-
-        <div class="section-heading roadmap-heading">
-          <div><h2>In development</h2><p>Game-connected modules planned for a later integration build.</p></div>
-        </div>
-        <div class="planned-grid">
-          <article class="planned-card"><span class="planned-icon">✧</span><div><strong>Auto Crystal</strong><small>Combat module · implementation pending</small></div><span class="planned-tag">PLANNED</span></article>
-          <article class="planned-card"><span class="planned-icon">◆</span><div><strong>Auto Totem</strong><small>Combat module · implementation pending</small></div><span class="planned-tag">PLANNED</span></article>
-        </div>
-      </section>
-
-      <section class="page" id="hudPage">
-        <div class="page-title"><div class="eyebrow"><span class="eyebrow-line"></span> CUSTOMIZATION</div><h1>HUD <em>preview</em></h1><p>Preview the widgets enabled in the module library. Values shown here are sample values, not live game data.</p></div>
-        <div class="preview-stage">
-          <div class="preview-label">AMETHYST HUD PREVIEW <span>SIMULATED</span></div>
-          <div class="fake-game">
-            <div class="fake-sky"></div><div class="fake-horizon"></div>
-            <div class="fake-block block-a"></div><div class="fake-block block-b"></div><div class="fake-block block-c"></div>
-            <div class="crosshair">+</div>
-            <div class="hud-stack" id="hudStack"></div>
-            <div class="fake-hotbar"><span>▧</span><span>▣</span><span>◈</span><span>▤</span><span>▨</span><span>▧</span><span>▣</span><span>◈</span><span>▤</span></div>
-          </div>
-        </div>
-        <div class="preview-help">Turn modules on or off in <button class="inline-link" data-go="modules">Modules</button> to change this preview.</div>
-      </section>
-
-      <section class="page" id="settingsPage">
-        <div class="page-title"><div class="eyebrow"><span class="eyebrow-line"></span> PREFERENCES</div><h1>Client <em>settings</em></h1><p>Customize the interface preview.</p></div>
-        <div class="settings-card">
-          <div class="setting-row"><div><strong>Accent colour</strong><small>Choose the AMETHYST highlight colour.</small></div><div class="swatches"><button class="swatch selected" data-color="#b78cff" style="--swatch:#b78cff" aria-label="Purple"></button><button class="swatch" data-color="#e39bff" style="--swatch:#e39bff" aria-label="Pink"></button><button class="swatch" data-color="#8f9fff" style="--swatch:#8f9fff" aria-label="Periwinkle"></button></div></div>
-          <div class="setting-row"><div><strong>Compact module cards</strong><small>Use a denser module grid.</small></div><label class="switch"><input type="checkbox" id="compactToggle"><span></span></label></div>
-          <div class="setting-row"><div><strong>Show preview notice</strong><small>Keep the integration status visible.</small></div><label class="switch"><input type="checkbox" id="noticeToggle" checked><span></span></label></div>
-          <div class="setting-row"><div><strong>Reset preferences</strong><small>Restore the default module selection and appearance.</small></div><button class="secondary-button" id="resetButton">Reset</button></div>
-        </div>
-      </section>
-
-      <footer class="footer"><span>AMETHYST CLIENT</span><span>Made for Eaglercraft 26.2 · Not affiliated with Mojang or Microsoft</span></footer>
+      <footer class="footer">
+        <span>◆ AMETHYST CLIENT · 26.2</span>
+        <span>Independent project · Not affiliated with Mojang or Microsoft</span>
+      </footer>
     </main>
   </div>
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <dialog id="settingsDialog" class="settings-dialog">
+    <form method="dialog" class="dialog-head">
+      <div><span class="eyebrow">MODULE SETTINGS</span><h2 id="dialogTitle">Module</h2></div>
+      <button class="close-button" aria-label="Close settings">×</button>
+    </form>
+    <div id="dialogBody" class="dialog-body"></div>
+    <div class="dialog-foot"><span>Settings are saved locally in this preview.</span><button id="doneSettings" class="primary-button" type="button">Done</button></div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script src="client.js"></script>
 </body>
 </html>
