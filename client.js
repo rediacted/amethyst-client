@@ -43,8 +43,9 @@ const MODULES = [
   {id:"armor-hud",name:"Armor HUD",category:"HUD",desc:"Armor durability widget placeholder.",icon:"⬡",enabled:false,settings:[{label:"Show durability",type:"check",value:true}]}
 ];
 
-const CATEGORIES = ["Combat","Visual","Movement","Player","Misc","HUD","Config","Cloud","ClickGUI"];
+const CATEGORIES = ["Play","Combat","Visual","Movement","Player","Misc","HUD","Config","Cloud","ClickGUI"];
 const LABELS = {
+  Play:"Launch the Eaglercraft 26.2 browser client.",
   Combat:"Configure combat module preferences.",
   Visual:"Adjust visual and world-display modules.",
   Movement:"Movement quality-of-life options.",
@@ -110,12 +111,16 @@ function renderSpecial(){
 }
 function renderModules(){
   const normal=["Combat","Visual","Movement","Player","Misc","HUD"].includes(activeCategory);
+  const play=activeCategory==="Play";
   $("#categoryTitle").textContent=activeCategory;
   $("#categoryEyebrow").textContent=activeCategory.toUpperCase();
   $("#categoryDescription").textContent=LABELS[activeCategory]||"";
   $("#enabledCount").textContent=moduleEnabledCount(activeCategory);
   const grid=$("#moduleGrid");grid.innerHTML="";grid.hidden=!normal;
-  $("#specialPanel").hidden=normal;
+  $("#specialPanel").hidden=normal||play;
+  $("#playPanel").hidden=!play;
+  $("#contentHeading").hidden=play;
+  if(play){return;}
   if(normal){
     const list=getVisibleModules();
     if(!list.length){const empty=document.createElement("div");empty.className="empty";empty.textContent="No modules match your search.";grid.append(empty);}
@@ -170,5 +175,21 @@ document.addEventListener("keydown",e=>{
   if(e.key==="Escape"&&$("#settingsDialog").open)$("#settingsDialog").close();
 });
 if(!state.notice)$("#previewNotice").hidden=true;
+const DEFAULT_GAME_URL="https://eaglercraft-26-2-u1-cdn.u2471966200.workers.dev/eaglercraft-26.2-u1.html?v=u1";
+state.gameUrl=typeof state.gameUrl==="string"&&state.gameUrl.startsWith("https://")?state.gameUrl:DEFAULT_GAME_URL;
+$("#gameUrl").value=state.gameUrl;
+$("#gameFrame").src=state.gameUrl;
+$("#openGame").href=state.gameUrl;
+$("#loadGame").addEventListener("click",()=>{
+  const value=$("#gameUrl").value.trim();
+  try{
+    const parsed=new URL(value);
+    if(parsed.protocol!=="https:")throw new Error("https required");
+    state.gameUrl=parsed.href;save();
+    $("#gameFrame").src=parsed.href;$("#openGame").href=parsed.href;
+    toast("Game client loaded");
+  }catch{toast("Enter a valid https:// game address");}
+});
+$("#gameUrl").addEventListener("keydown",e=>{if(e.key==="Enter")$("#loadGame").click();});
 if(state.accent)setAccent(state.accent);
 renderTabs();renderModules();
