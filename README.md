@@ -1,27 +1,31 @@
 # AMETHYST Client
 
-Purple-themed Eaglercraft 26.2 client project.
+A purple crystal-themed interface project targeting Eaglercraft 26.2.
 
-## Current status
+## Current build
 
-This first commit provides a browser-based **interface prototype**: a searchable module menu, category filters, module toggles, keybind editor, and a preview HUD. It is not yet connected to the Eaglercraft game runtime, so the preview values do not read real in-game FPS, coordinates, inventory, or player state.
+The GitHub Pages site is an interactive **interface prototype** inspired by the menu screenshots supplied for this project. It includes:
 
-## Project direction
+- Horizontal categories: Combat, Visual, Movement, Player, Misc, HUD, Config, Cloud and ClickGUI.
+- Two-column module cards with on/off switches.
+- Search, per-module settings panels and local preferences.
+- AMETHYST purple theme and crystal branding.
+- Preview entries for AutoCrystal and AutoTotem.
 
-- Keep the client name and branding **AMETHYST**.
-- Target Eaglercraft 26.2.
-- Build game integration as a Fabric client mod for the user's Eaglercraft 26.2 mod-loader workflow.
-- Keep the original compiled Eaglercraft HTML out of ordinary Git commits (the existing file is larger than GitHub's 100 MB single-file limit).
-- Do not claim that a UI toggle works in-game until it is connected to and tested against the game runtime.
+**Important:** The module switches and settings currently change only the website preview. They do not control a running Minecraft game, read live inventory/player data or perform in-game actions.
 
-## Run the preview
+## Run the interface
 
-Open `index.html` in a browser, or enable GitHub Pages for the repository using **Settings → Pages → Deploy from a branch → main → / (root)**.
+Open `index.html` in a browser, or enable GitHub Pages from **Settings → Pages → Deploy from a branch → main → / (root)**.
 
-## Planned integration
+The public preview URL is:
 
-The next engineering step is to add the client-side Fabric mod source and connect supported HUD / quality-of-life modules to the Eaglercraft 26.2 build pipeline. Modules that automate combat actions will require a separate implementation and testing pass; this browser preview does not implement them.
+`https://rediacted.github.io/amethyst-client/`
 
-## License
+## Next engineering step
 
-Project UI code: MIT. This does not license Minecraft, Eaglercraft, or third-party mods.
+Connect compatible client-side modules to the Eaglercraft 26.2 source/build pipeline and test each module in-game. Keep the large compiled game HTML outside ordinary Git commits; GitHub blocks individual files larger than 100 MB.
+
+## Credits and compatibility
+
+AMETHYST is an independent project and is not affiliated with Mojang or Microsoft. Eaglercraft and third-party mod components retain their own licences.
