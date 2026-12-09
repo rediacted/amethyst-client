@@ -29,3 +29,12 @@ Connect compatible client-side modules to the Eaglercraft 26.2 source/build pipe
 ## Credits and compatibility
 
 AMETHYST is an independent project and is not affiliated with Mojang or Microsoft. Eaglercraft and third-party mod components retain their own licences.
+
+
+## Play screen
+
+The **Play** tab embeds the earlier Eaglercraft 26.2 U1 web client endpoint used in this project. This is an external host and may be blocked by some school networks or may change availability. The address can be changed in the Play screen. The **Open separately** link is a fallback if the host blocks embedding.
+
+The 26.2 mod-loader repository also has a successful standalone build artifact/release, but its HTML is about 141.5 MB. It is not included in this Pages repository because it exceeds GitHub's ordinary single-file limit. Hosting that custom build inside AMETHYST requires a separate large-file host (for example, an R2 bucket or equivalent) and a stable URL.
+
+AMETHYST's module menu is still a UI prototype and does not inject into or control the game iframe.
