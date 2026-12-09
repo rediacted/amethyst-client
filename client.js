@@ -1,106 +1,174 @@
 const MODULES = [
-  {id:"keystrokes",name:"Keystrokes",desc:"Show the WASD and mouse input layout.",category:"HUD",icon:"⌨",bind:"K",enabled:true},
-  {id:"fps",name:"FPS Counter",desc:"Show a performance counter in the HUD preview.",category:"HUD",icon:"◷",bind:"F",enabled:true},
-  {id:"cps",name:"CPS Counter",desc:"Preview a clicks-per-second widget.",category:"HUD",icon:"⌁",bind:"C",enabled:false},
-  {id:"coordinates",name:"Coordinates",desc:"Reserve a HUD slot for player coordinates.",category:"HUD",icon:"⌖",bind:"O",enabled:false},
-  {id:"armor",name:"Armor HUD",desc:"Preview an armor status widget.",category:"HUD",icon:"⬡",bind:"R",enabled:false},
-  {id:"potion",name:"Potion HUD",desc:"Preview active-effect status slots.",category:"HUD",icon:"♧",bind:"P",enabled:false},
-  {id:"zoom",name:"Zoom",desc:"A quality-of-life zoom control placeholder.",category:"Visual",icon:"⌕",bind:"Z",enabled:false},
-  {id:"fullbright",name:"Fullbright",desc:"A brightness option placeholder for game integration.",category:"Visual",icon:"☼",bind:"B",enabled:false},
-  {id:"crosshair",name:"Crosshair",desc:"Show a crosshair in the HUD preview.",category:"Visual",icon:"⊕",bind:"X",enabled:true},
-  {id:"toggle-sprint",name:"Toggle Sprint",desc:"Reserve a toggle-sprint control for the game adapter.",category:"Utility",icon:"➜",bind:"G",enabled:false},
-  {id:"armor-alert",name:"Armor Alert",desc:"Preview a low-durability notification slot.",category:"Utility",icon:"◇",bind:"J",enabled:false},
-  {id:"menu",name:"Click GUI",desc:"Open or close the AMETHYST interface.",category:"Utility",icon:"▦",bind:"RIGHT SHIFT",enabled:true}
-];
-const STORE_KEY = "amethyst-client-preview-v1";
-const defaultState = () => ({enabled:Object.fromEntries(MODULES.map(m=>[m.id,m.enabled])),binds:Object.fromEntries(MODULES.map(m=>[m.id,m.bind])),accent:"#b78cff",compact:false,notice:true});
-let state;
-try { state = Object.assign(defaultState(), JSON.parse(localStorage.getItem(STORE_KEY) || "{}")); } catch { state = defaultState(); }
-state.enabled = Object.assign(defaultState().enabled, state.enabled || {});
-state.binds = Object.assign(defaultState().binds, state.binds || {});
-let activeFilter = "All";
-let currentView = "modules";
-let waitingForBind = null;
-let toastTimer = null;
+  {id:"burrow",name:"Burrow",category:"Combat",desc:"A positioning utility placeholder for supported game modes.",icon:"▰",enabled:false,settings:[{label:"Mode",type:"select",options:["Normal","Legit"]}]},
+  {id:"anchor-aura",name:"AnchorAura",category:"Combat",desc:"Anchor-related combat module placeholder. Runtime integration is not included in this preview.",icon:"◈",enabled:false,settings:[{label:"Range",type:"range",min:1,max:6,value:4}]},
+  {id:"hit-select",name:"HitSelect",category:"Combat",desc:"Combat timing module placeholder.",icon:"⌖",enabled:false,settings:[{label:"Only while holding attack",type:"check",value:true}]},
+  {id:"hit-flick",name:"HitFlick",category:"Combat",desc:"View adjustment module placeholder.",icon:"➤",enabled:false,settings:[{label:"Strength",type:"range",min:1,max:10,value:5}]},
+  {id:"auto-clicker",name:"AutoClicker",category:"Combat",desc:"Click-rate module placeholder. This toggle does not generate clicks.",icon:"⌁",enabled:false,settings:[{label:"CPS",type:"range",min:1,max:20,value:10},{label:"Randomize",type:"check",value:false}]},
+  {id:"surround",name:"Surround",category:"Combat",desc:"A defensive block-placement module placeholder.",icon:"▣",enabled:false,settings:[{label:"Place delay",type:"range",min:0,max:10,value:2}]},
+  {id:"auto-crystal",name:"AutoCrystal",category:"Combat",desc:"Automatically places and breaks end crystals. UI preview only; no game actions are connected.",icon:"✧",enabled:false,settings:[{label:"Place range",type:"range",min:1,max:6,value:4},{label:"Break range",type:"range",min:1,max:6,value:4},{label:"Pause while using item",type:"check",value:true}]},
+  {id:"auto-totem",name:"AutoTotem",category:"Combat",desc:"Totem-management module placeholder. Inventory access is not connected in this preview.",icon:"♦",enabled:false,settings:[{label:"Health threshold",type:"range",min:1,max:20,value:10},{label:"Offhand priority",type:"check",value:true}]},
+  {id:"stun-slam",name:"StunSlam",category:"Combat",desc:"Combo module placeholder.",icon:"✦",enabled:false,settings:[{label:"Delay",type:"range",min:0,max:5,value:1}]},
+  {id:"criticals",name:"Criticals",category:"Combat",desc:"Attack timing module placeholder.",icon:"✧",enabled:false,settings:[{label:"Mode",type:"select",options:["Default","Packet"]}]},
+  {id:"player-pearl",name:"PlayerPearl",category:"Combat",desc:"Pearl utility placeholder.",icon:"◉",enabled:false,settings:[{label:"Range",type:"range",min:1,max:8,value:5}]},
+  {id:"fast-bow",name:"FastBow",category:"Combat",desc:"Bow utility placeholder.",icon:"➶",enabled:false,settings:[{label:"Mode",type:"select",options:["Default","Charge"]}]},
+  {id:"kill-aura",name:"KillAura",category:"Combat",desc:"Targeting module placeholder; not connected to player actions.",icon:"◎",enabled:false,settings:[{label:"Range",type:"range",min:1,max:6,value:3},{label:"Target players",type:"check",value:true}]},
+  {id:"hitbox",name:"Hitbox",category:"Combat",desc:"Hitbox visualization placeholder.",icon:"▢",enabled:false,settings:[{label:"Width",type:"range",min:1,max:5,value:2}]},
+  {id:"crystal-macro",name:"CrystalMacro",category:"Combat",desc:"Crystal combo macro placeholder.",icon:"✧",enabled:false,settings:[{label:"Keybind",type:"text",value:"V"}]},
+  {id:"triggerbot",name:"Triggerbot",category:"Combat",desc:"Crosshair-triggered attack placeholder; no attacks are performed.",icon:"⌖",enabled:false,settings:[{label:"Delay",type:"range",min:0,max:500,value:80}]},
+  {id:"web-aura",name:"WebAura",category:"Combat",desc:"Web placement utility placeholder.",icon:"✳",enabled:false,settings:[{label:"Range",type:"range",min:1,max:6,value:4}]},
+  {id:"auto-trap",name:"AutoTrap",category:"Combat",desc:"Defensive block-placement placeholder.",icon:"▦",enabled:false,settings:[{label:"Range",type:"range",min:1,max:6,value:4}]},
 
-const $ = (selector, root=document) => root.querySelector(selector);
-const $$ = (selector, root=document) => Array.from(root.querySelectorAll(selector));
-const save = () => localStorage.setItem(STORE_KEY, JSON.stringify(state));
-const showToast = message => {
-  const toast = $("#toast"); toast.textContent = message; toast.classList.add("show");
-  clearTimeout(toastTimer); toastTimer = setTimeout(()=>toast.classList.remove("show"),2100);
+  {id:"esp",name:"ESP",category:"Visual",desc:"Entity outline visualization placeholder.",icon:"◉",enabled:false,settings:[{label:"Show players",type:"check",value:true},{label:"Show mobs",type:"check",value:false}]},
+  {id:"tracers",name:"Tracers",category:"Visual",desc:"Line-to-entity visualization placeholder.",icon:"╱",enabled:false,settings:[{label:"Line width",type:"range",min:1,max:5,value:1}]},
+  {id:"fullbright",name:"Fullbright",category:"Visual",desc:"Brightness option placeholder.",icon:"☼",enabled:false,settings:[{label:"Brightness",type:"range",min:1,max:10,value:10}]},
+  {id:"nametags",name:"Nametags",category:"Visual",desc:"Player-name display placeholder.",icon:"▤",enabled:false,settings:[{label:"Scale",type:"range",min:50,max:150,value:100}]},
+  {id:"zoom",name:"Zoom",category:"Visual",desc:"A configurable zoom control placeholder.",icon:"⌕",enabled:false,settings:[{label:"Zoom level",type:"range",min:2,max:10,value:4}]},
+
+  {id:"sprint",name:"Sprint",category:"Movement",desc:"Sprint quality-of-life toggle placeholder.",icon:"➜",enabled:false,settings:[{label:"Toggle mode",type:"check",value:true}]},
+  {id:"safewalk",name:"SafeWalk",category:"Movement",desc:"Movement assistance placeholder.",icon:"⌑",enabled:false,settings:[{label:"Edge sneak",type:"check",value:true}]},
+  {id:"step",name:"Step",category:"Movement",desc:"Step-height option placeholder.",icon:"↟",enabled:false,settings:[{label:"Height",type:"range",min:1,max:3,value:1}]},
+
+  {id:"auto-totem-player",name:"Totem HUD",category:"Player",desc:"Displays a placeholder for offhand and inventory status.",icon:"♦",enabled:false,settings:[{label:"Show offhand",type:"check",value:true}]},
+  {id:"auto-armor",name:"AutoArmor",category:"Player",desc:"Armor-management module placeholder.",icon:"⬡",enabled:false,settings:[{label:"Durability threshold",type:"range",min:1,max:100,value:20}]},
+  {id:"inventory",name:"Inventory Manager",category:"Player",desc:"Inventory organization placeholder.",icon:"▦",enabled:false,settings:[{label:"Auto-sort",type:"check",value:true}]},
+
+  {id:"autogg",name:"AutoGG",category:"Misc",desc:"Chat convenience module placeholder.",icon:"✉",enabled:false,settings:[{label:"Message",type:"text",value:"gg"}]},
+  {id:"chat-tweaks",name:"Chat Tweaks",category:"Misc",desc:"Chat display customization placeholder.",icon:"▤",enabled:false,settings:[{label:"Compact chat",type:"check",value:false}]},
+
+  {id:"fps",name:"FPS",category:"HUD",desc:"FPS counter widget placeholder.",icon:"◷",enabled:true,settings:[{label:"Position",type:"select",options:["Top left","Top right","Bottom left","Bottom right"]}]},
+  {id:"cps",name:"CPS",category:"HUD",desc:"Clicks-per-second widget placeholder.",icon:"⌁",enabled:false,settings:[{label:"Show left and right",type:"check",value:true}]},
+  {id:"keystrokes",name:"Keystrokes",category:"HUD",desc:"WASD and mouse-key display placeholder.",icon:"⌨",enabled:true,settings:[{label:"Show mouse buttons",type:"check",value:true}]},
+  {id:"coordinates",name:"Coordinates",category:"HUD",desc:"Position display placeholder.",icon:"⌖",enabled:false,settings:[{label:"Show direction",type:"check",value:true}]},
+  {id:"ping",name:"Ping",category:"HUD",desc:"Network latency widget placeholder.",icon:"⌁",enabled:false,settings:[{label:"Show milliseconds",type:"check",value:true}]},
+  {id:"armor-hud",name:"Armor HUD",category:"HUD",desc:"Armor durability widget placeholder.",icon:"⬡",enabled:false,settings:[{label:"Show durability",type:"check",value:true}]}
+];
+
+const CATEGORIES = ["Combat","Visual","Movement","Player","Misc","HUD","Config","Cloud","ClickGUI"];
+const LABELS = {
+  Combat:"Configure combat module preferences.",
+  Visual:"Adjust visual and world-display modules.",
+  Movement:"Movement quality-of-life options.",
+  Player:"Player and inventory utilities.",
+  Misc:"Extra client utilities.",
+  HUD:"Choose the widgets shown in your HUD layout.",
+  Config:"Manage local preview configurations.",
+  Cloud:"Cloud features are not connected in this preview.",
+  ClickGUI:"Customize the AMETHYST module menu."
 };
-const setView = view => {
-  currentView = view;
-  $$(".page").forEach(page=>page.classList.remove("page-active"));
-  const target = view==="hud" ? "#hudPage" : view==="settings" ? "#settingsPage" : "#modulesPage";
-  $(target).classList.add("page-active");
-  $$(".nav-item").forEach(btn=>btn.classList.toggle("active",btn.dataset.view===view));
-  $("#crumb").textContent = view==="hud" ? "HUD preview" : view==="settings" ? "Settings" : "Modules";
-  renderHud();
-};
-const enabledCount = () => MODULES.filter(m=>state.enabled[m.id]).length;
-const renderModules = () => {
-  const search = $("#search").value.trim().toLowerCase();
-  const items = MODULES.filter(m=>(activeFilter==="All" || m.category===activeFilter) && (m.name.toLowerCase().includes(search) || m.desc.toLowerCase().includes(search)));
-  const grid = $("#moduleGrid");
-  grid.innerHTML = "";
-  grid.classList.toggle("compact", !!state.compact);
-  if (!items.length) grid.innerHTML = '<div class="empty-state">No modules match that search.</div>';
-  items.forEach(m=>{
-    const card = document.createElement("article"); card.className="module-card";
-    const top=document.createElement("div"); top.className="module-top";
-    const icon=document.createElement("span"); icon.className="module-icon"; icon.textContent=m.icon;
-    const label=document.createElement("label"); label.className="switch";
-    const input=document.createElement("input"); input.type="checkbox"; input.checked=!!state.enabled[m.id]; input.setAttribute("aria-label","Enable "+m.name);
-    input.addEventListener("change",()=>{state.enabled[m.id]=input.checked;save();renderModules();renderHud();});
-    const knob=document.createElement("span"); label.append(input,knob); top.append(icon,label);
-    const title=document.createElement("h3"); title.textContent=m.name;
-    const desc=document.createElement("p"); desc.textContent=m.desc;
-    const meta=document.createElement("div"); meta.className="module-meta";
-    const cat=document.createElement("span"); cat.className="category-label"; cat.textContent=m.category;
-    const bind=document.createElement("button"); bind.className="bind-button"; bind.textContent="KEY · "+(state.binds[m.id]||"—");
-    bind.addEventListener("click",()=>{waitingForBind=m.id;bind.textContent="PRESS KEY…";showToast("Press a key to bind "+m.name);});
-    meta.append(cat,bind); card.append(top,title,desc,meta); grid.append(card);
+const STORAGE_KEY="amethyst-ui-v2";
+const defaults=()=>({enabled:Object.fromEntries(MODULES.map(m=>[m.id,m.enabled])),settings:{},notice:true,accent:"#bd8cff",lastCategory:"Combat"});
+let state;
+try{state=Object.assign(defaults(),JSON.parse(localStorage.getItem(STORAGE_KEY)||"{}"));}catch{state=defaults();}
+state.enabled=Object.assign(defaults().enabled,state.enabled||{});
+let activeCategory=CATEGORIES.includes(state.lastCategory)?state.lastCategory:"Combat";
+let toastTimer=null;
+const $=s=>document.querySelector(s);
+const save=()=>{state.lastCategory=activeCategory;localStorage.setItem(STORAGE_KEY,JSON.stringify(state));};
+const toast=message=>{const el=$("#toast");el.textContent=message;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),1900);};
+const titleCase=s=>s==="ClickGUI"?"ClickGUI":s;
+function renderTabs(){
+  $("#categoryTabs").innerHTML="";
+  CATEGORIES.forEach(name=>{const b=document.createElement("button");b.className="category"+(name===activeCategory?" active":"");b.textContent=titleCase(name);b.dataset.category=name;b.addEventListener("click",()=>selectCategory(name));$("#categoryTabs").append(b);});
+}
+function selectCategory(name){activeCategory=name;save();renderTabs();renderModules();}
+function moduleEnabledCount(category){return MODULES.filter(m=>(!category||m.category===category)&&state.enabled[m.id]).length;}
+function getVisibleModules(){
+  const q=$("#searchInput").value.trim().toLowerCase();
+  return MODULES.filter(m=>m.category===activeCategory&&(!q||m.name.toLowerCase().includes(q)||m.desc.toLowerCase().includes(q)));
+}
+function makeToggle(m){
+  const b=document.createElement("button");b.className="toggle";b.type="button";b.setAttribute("role","switch");b.setAttribute("aria-label","Toggle "+m.name);b.setAttribute("aria-checked",String(!!state.enabled[m.id]));
+  b.addEventListener("click",()=>{state.enabled[m.id]=!state.enabled[m.id];save();renderModules();toast(m.name+(state.enabled[m.id]?" enabled in preview":" disabled in preview"));});
+  return b;
+}
+function makeCard(m){
+  const card=document.createElement("article");card.className="module-card"+(state.enabled[m.id]?" enabled":"");
+  const info=document.createElement("div");info.className="module-info";
+  const row=document.createElement("div");row.className="module-title-row";
+  const h=document.createElement("h2");h.className="module-title";h.textContent=m.name;
+  const open=document.createElement("button");open.className="settings-trigger";open.type="button";open.textContent="▸";open.setAttribute("aria-label","Open "+m.name+" settings");open.addEventListener("click",()=>openSettings(m));
+  row.append(h,open);
+  const desc=document.createElement("p");desc.className="module-desc";desc.textContent=m.desc;
+  info.append(row,desc);
+  const right=document.createElement("div");right.className="module-right";right.append(makeToggle(m));
+  card.append(info,right);return card;
+}
+function renderSpecial(){
+  const panel=$("#specialPanel");
+  if(activeCategory==="Config"){
+    panel.innerHTML='<article class="special-card"><h2>Local configuration</h2><p>Save the current module selections and settings in this browser, or restore the defaults.</p><button class="primary-button" id="saveConfig">Save configuration</button> <button class="secondary-button" id="resetConfig">Reset</button></article><article class="special-card"><h2>Current profile</h2><p>AMETHYST · Local preview profile</p><p id="configSummary"></p></article>';
+    $("#saveConfig").onclick=()=>{save();toast("Configuration saved locally");};
+    $("#resetConfig").onclick=()=>{state=defaults();save();renderModules();toast("Preview reset");};
+    $("#configSummary").textContent=moduleEnabledCount()+" enabled modules";
+  }else if(activeCategory==="Cloud"){
+    panel.innerHTML='<article class="special-card"><h2>Cloud sync</h2><p>Cloud sync is not connected. The preview stores preferences only in this browser.</p><button class="secondary-button" id="cloudInfo">Connection status</button></article>';
+    $("#cloudInfo").onclick=()=>toast("Cloud connection is not configured");
+  }else if(activeCategory==="ClickGUI"){
+    panel.innerHTML='<article class="special-card"><h2>Menu appearance</h2><p>Choose the accent colour used by the AMETHYST module interface.</p><button class="secondary-button accent-choice" data-color="#bd8cff">Amethyst purple</button> <button class="secondary-button accent-choice" data-color="#e39bff">Crystal pink</button> <button class="secondary-button accent-choice" data-color="#9e9cff">Violet blue</button></article><article class="special-card"><h2>Menu controls</h2><p>Use the search field to find modules. Use the arrow beside a module name to open its settings.</p><p>Changes in this prototype do not affect the game.</p></article>';
+    document.querySelectorAll(".accent-choice").forEach(b=>b.onclick=()=>setAccent(b.dataset.color));
+  }else panel.innerHTML="";
+}
+function renderModules(){
+  const normal=["Combat","Visual","Movement","Player","Misc","HUD"].includes(activeCategory);
+  $("#categoryTitle").textContent=activeCategory;
+  $("#categoryEyebrow").textContent=activeCategory.toUpperCase();
+  $("#categoryDescription").textContent=LABELS[activeCategory]||"";
+  $("#enabledCount").textContent=moduleEnabledCount(activeCategory);
+  const grid=$("#moduleGrid");grid.innerHTML="";grid.hidden=!normal;
+  $("#specialPanel").hidden=normal;
+  if(normal){
+    const list=getVisibleModules();
+    if(!list.length){const empty=document.createElement("div");empty.className="empty";empty.textContent="No modules match your search.";grid.append(empty);}
+    else list.forEach(m=>grid.append(makeCard(m)));
+  }else renderSpecial();
+}
+function setAccent(color){
+  state.accent=color;
+  document.documentElement.style.setProperty("--accent",color);
+  const hex=color.replace("#","");
+  const n=parseInt(hex,16);
+  const r=(n>>16)&255,g=(n>>8)&255,b=n&255;
+  document.documentElement.style.setProperty("--accent-rgb",r+","+g+","+b);
+  save();toast("Accent colour updated");
+}
+function openSettings(m){
+  $("#dialogTitle").textContent=m.name;
+  const body=$("#dialogBody");body.innerHTML="";
+  const current=state.settings[m.id]||{};
+  (m.settings||[]).forEach((s,index)=>{
+    const row=document.createElement("label");row.className="setting-line";
+    const text=document.createElement("span");text.textContent=s.label;
+    let control;
+    const key=String(index);
+    if(s.type==="range"){
+      control=document.createElement("input");control.type="range";control.min=s.min;control.max=s.max;control.value=current[key]??s.value;
+      control.addEventListener("input",()=>{state.settings[m.id]=state.settings[m.id]||{};state.settings[m.id][key]=Number(control.value);save();});
+    }else if(s.type==="check"){
+      control=document.createElement("input");control.type="checkbox";control.checked=current[key]??s.value;
+      control.addEventListener("change",()=>{state.settings[m.id]=state.settings[m.id]||{};state.settings[m.id][key]=control.checked;save();});
+    }else if(s.type==="select"){
+      control=document.createElement("select");control.className="secondary-button";
+      s.options.forEach(option=>{const o=document.createElement("option");o.textContent=option;o.value=option;control.append(o);});
+      control.value=current[key]??s.options[0];
+      control.addEventListener("change",()=>{state.settings[m.id]=state.settings[m.id]||{};state.settings[m.id][key]=control.value;save();});
+    }else{
+      control=document.createElement("input");control.type="text";control.value=current[key]??s.value;control.className="secondary-button";
+      control.addEventListener("change",()=>{state.settings[m.id]=state.settings[m.id]||{};state.settings[m.id][key]=control.value;save();});
+    }
+    row.append(text,control);body.append(row);
   });
-  $("#enabledCount").textContent=enabledCount(); $("#totalCount").textContent=MODULES.length;
-};
-const renderHud = () => {
-  const hud=$("#hudStack"); if(!hud) return; hud.innerHTML="";
-  const widgets = [
-    ["fps","FPS  ·  144"],["cps","CPS  ·  0"],["coordinates","XYZ  ·  120 / 64 / -32"],
-    ["armor","ARMOR  ·  Preview"],["potion","EFFECTS  ·  None"],["keystrokes","W  A  S  D  ·  LMB  RMB"]
-  ];
-  widgets.forEach(([id,label])=>{if(state.enabled[id]){const chip=document.createElement("div");chip.className="hud-chip";chip.textContent=label;hud.append(chip);}});
-  if(!state.enabled.crosshair) $(".crosshair").style.display="none"; else $(".crosshair").style.display="block";
-};
-const setAccent = color => {
-  state.accent=color; document.documentElement.style.setProperty("--accent",color);
-  document.documentElement.style.setProperty("--accent2",color);
-  $$(".swatch").forEach(s=>s.classList.toggle("selected",s.dataset.color===color)); save();
-};
-const normalizeKey = e => e.key===" " ? "SPACE" : e.key==="Escape" ? "ESC" : e.key==="Shift" ? "SHIFT" : e.key==="Control" ? "CTRL" : e.key==="Alt" ? "ALT" : e.key.length===1 ? e.key.toUpperCase() : e.key.toUpperCase();
+  const note=document.createElement("p");note.className="setting-note";note.textContent="Prototype settings only — this module is not connected to the Eaglercraft runtime yet.";note.style.cssText="font-size:10px;color:#958a9e;margin:5px 0 0";
+  body.append(note);
+  $("#settingsDialog").showModal();
+}
+$("#searchInput").addEventListener("input",renderModules);
+$("#dismissNotice").addEventListener("click",()=>{$("#previewNotice").hidden=true;state.notice=false;save();});
+$("#doneSettings").addEventListener("click",()=>$("#settingsDialog").close());
+$("#settingsDialog").addEventListener("click",e=>{if(e.target===$("#settingsDialog"))$("#settingsDialog").close();});
 document.addEventListener("keydown",e=>{
-  if(waitingForBind){
-    e.preventDefault(); state.binds[waitingForBind]=normalizeKey(e); waitingForBind=null; save(); renderModules(); showToast("Keybind saved"); return;
-  }
-  const tag=(document.activeElement && document.activeElement.tagName || "").toLowerCase();
-  if(tag==="input" || tag==="textarea") return;
-  const key=normalizeKey(e);
-  const target=MODULES.find(m=>(state.binds[m.id]||"").toUpperCase()===key);
-  if(target && target.id==="menu"){showToast("Menu key detected · interface preview");return;}
-  if(target){state.enabled[target.id]=!state.enabled[target.id];save();renderModules();renderHud();showToast(target.name+(state.enabled[target.id]?" enabled":" disabled"));}
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();$("#searchInput").focus();}
+  if(e.key==="Escape"&&$("#settingsDialog").open)$("#settingsDialog").close();
 });
-$$(".nav-item").forEach(btn=>btn.addEventListener("click",()=>setView(btn.dataset.view)));
-$$("[data-go]").forEach(btn=>btn.addEventListener("click",()=>setView(btn.dataset.go)));
-$("#filters").addEventListener("click",e=>{const button=e.target.closest("[data-filter]");if(!button)return;activeFilter=button.dataset.filter;$$(".filter").forEach(b=>b.classList.toggle("active",b===button));renderModules();});
-$("#search").addEventListener("input",renderModules);
-$("#dismissNotice").addEventListener("click",()=>{$(".notice").hidden=true;});
-$("#compactToggle").checked=!!state.compact; $("#compactToggle").addEventListener("change",e=>{state.compact=e.target.checked;save();renderModules();});
-$("#noticeToggle").checked=!!state.notice; $("#noticeToggle").addEventListener("change",e=>{state.notice=e.target.checked;$(".notice").hidden=!state.notice;save();});
-if(!state.notice) $(".notice").hidden=true;
-$$(".swatch").forEach(btn=>btn.addEventListener("click",()=>setAccent(btn.dataset.color)));
-$("#resetButton").addEventListener("click",()=>{state=defaultState();save();setAccent(state.accent);$("#compactToggle").checked=false;$("#noticeToggle").checked=true;$(".notice").hidden=false;renderModules();renderHud();showToast("Preferences reset");});
-$("#menuKey").addEventListener("click",()=>showToast("Menu key: "+(state.binds.menu||"RIGHT SHIFT")));
-setAccent(state.accent || "#b78cff");
-renderModules(); renderHud();
+if(!state.notice)$("#previewNotice").hidden=true;
+if(state.accent)setAccent(state.accent);
+renderTabs();renderModules();
