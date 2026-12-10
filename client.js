@@ -191,5 +191,7 @@ $("#loadGame").addEventListener("click",()=>{
   }catch{toast("Enter a valid https:// game address");}
 });
 $("#gameUrl").addEventListener("keydown",e=>{if(e.key==="Enter")$("#loadGame").click();});
+const legacyAccents={"#bd8cff":"#e43b4f","#e39bff":"#b92035","#9e9cff":"#ff7483"};
+if(legacyAccents[state.accent])state.accent=legacyAccents[state.accent];
 if(state.accent)setAccent(state.accent);
 renderTabs();renderModules();
