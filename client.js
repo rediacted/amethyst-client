@@ -54,10 +54,10 @@ const LABELS = {
   HUD:"Choose the widgets shown in your HUD layout.",
   Config:"Manage local preview configurations.",
   Cloud:"Cloud features are not connected in this preview.",
-  ClickGUI:"Customize the AMETHYST module menu."
+  ClickGUI:"Customize the HighSix module menu."
 };
-const STORAGE_KEY="amethyst-ui-v2";
-const defaults=()=>({enabled:Object.fromEntries(MODULES.map(m=>[m.id,m.enabled])),settings:{},notice:true,accent:"#bd8cff",lastCategory:"Combat"});
+const STORAGE_KEY="highsix-client-ui-v1";
+const defaults=()=>({enabled:Object.fromEntries(MODULES.map(m=>[m.id,m.enabled])),settings:{},notice:true,accent:"#e43b4f",lastCategory:"Combat"});
 let state;
 try{state=Object.assign(defaults(),JSON.parse(localStorage.getItem(STORAGE_KEY)||"{}"));}catch{state=defaults();}
 state.enabled=Object.assign(defaults().enabled,state.enabled||{});
@@ -97,7 +97,7 @@ function makeCard(m){
 function renderSpecial(){
   const panel=$("#specialPanel");
   if(activeCategory==="Config"){
-    panel.innerHTML='<article class="special-card"><h2>Local configuration</h2><p>Save the current module selections and settings in this browser, or restore the defaults.</p><button class="primary-button" id="saveConfig">Save configuration</button> <button class="secondary-button" id="resetConfig">Reset</button></article><article class="special-card"><h2>Current profile</h2><p>AMETHYST · Local preview profile</p><p id="configSummary"></p></article>';
+    panel.innerHTML='<article class="special-card"><h2>Local configuration</h2><p>Save the current module selections and settings in this browser, or restore the defaults.</p><button class="primary-button" id="saveConfig">Save configuration</button> <button class="secondary-button" id="resetConfig">Reset</button></article><article class="special-card"><h2>Current profile</h2><p>HighSix · Local preview profile</p><p id="configSummary"></p></article>';
     $("#saveConfig").onclick=()=>{save();toast("Configuration saved locally");};
     $("#resetConfig").onclick=()=>{state=defaults();save();renderModules();toast("Preview reset");};
     $("#configSummary").textContent=moduleEnabledCount()+" enabled modules";
@@ -105,7 +105,7 @@ function renderSpecial(){
     panel.innerHTML='<article class="special-card"><h2>Cloud sync</h2><p>Cloud sync is not connected. The preview stores preferences only in this browser.</p><button class="secondary-button" id="cloudInfo">Connection status</button></article>';
     $("#cloudInfo").onclick=()=>toast("Cloud connection is not configured");
   }else if(activeCategory==="ClickGUI"){
-    panel.innerHTML='<article class="special-card"><h2>Menu appearance</h2><p>Choose the accent colour used by the AMETHYST module interface.</p><button class="secondary-button accent-choice" data-color="#bd8cff">Amethyst purple</button> <button class="secondary-button accent-choice" data-color="#e39bff">Crystal pink</button> <button class="secondary-button accent-choice" data-color="#9e9cff">Violet blue</button></article><article class="special-card"><h2>Menu controls</h2><p>Use the search field to find modules. Use the arrow beside a module name to open its settings.</p><p>Changes in this prototype do not affect the game.</p></article>';
+    panel.innerHTML='<article class="special-card"><h2>Menu appearance</h2><p>Choose the accent colour used by the HighSix module interface.</p><button class="secondary-button accent-choice" data-color="#e43b4f">Crimson red</button> <button class="secondary-button accent-choice" data-color="#b92035">Deep scarlet</button> <button class="secondary-button accent-choice" data-color="#ff7483">Ruby red</button></article><article class="special-card"><h2>Menu controls</h2><p>Use the search field to find modules. Use the arrow beside a module name to open its settings.</p><p>Changes in this prototype do not affect the game.</p></article>';
     document.querySelectorAll(".accent-choice").forEach(b=>b.onclick=()=>setAccent(b.dataset.color));
   }else panel.innerHTML="";
 }
