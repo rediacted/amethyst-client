@@ -1,0 +1,93 @@
+name: Build HighSix Client 26.2
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "highsix-client/**"
+      - ".github/workflows/highsix-client.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: highsix-client-build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - name: Check out HighSix source
+        uses: actions/checkout@v4
+
+      - name: Install Java 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+
+      - name: Install Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Fetch the Eaglercraft 26.2 game workspace
+        run: |
+          git init -q workspace
+          cd workspace
+          git remote add origin https://github.com/kingjoeishere/Eaglercraft-26.2-Workspace.git
+          git fetch -q --depth 1 origin f73bff91f0f0840bc958c09ab536dbba1e146b2e
+          git checkout -q --detach FETCH_HEAD
+          chmod +x gradlew
+
+      - name: Add HighSix's original game code
+        run: python3 highsix-client/patch.py workspace
+
+      - name: Compile the standalone browser game
+        working-directory: workspace
+        env:
+          EAGLER_BUILD_CAP_MIB: "13312"
+          GRADLE_OPTS: "-Dorg.gradle.daemon=false"
+        run: |
+          npm install --no-audit --no-fund
+          node wasm-toolchain/build-single-html.js --fast-package --output ../out/highsix-client-26.2.html
+
+      - name: Prepare the multi-file website build
+        run: |
+          test -f out/highsix-client-26.2.html
+          test -f workspace/target_teavm_wasm_gc/build/web/index.html
+          mkdir -p public
+          cp -a workspace/target_teavm_wasm_gc/build/web/. public/
+
+      - name: Upload standalone HTML artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: highsix-client-26.2
+          path: out/highsix-client-26.2.html
+          retention-days: 30
+
+      - name: Publish standalone HTML release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="highsix-build-${GITHUB_RUN_NUMBER}"
+          gh release create "$tag" out/highsix-client-26.2.html \
+            --title "HighSix Client 26.2 — Build #${GITHUB_RUN_NUMBER}" \
+            --notes "Original HighSix client layer compiled into a standalone Eaglercraft 26.2 browser game. Build source is in highsix-client/."
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload playable website
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+
+      - name: Deploy playable HighSix Client
+        id: deployment
+        uses: actions/deploy-pages@v4
