@@ -42,7 +42,7 @@ minecraft = game / "net/minecraft/client/Minecraft.java"
 insert_once(
     minecraft,
     "      this.gui.handleKeybinds();",
-    "      highsix.HighSixClient.tick(this);\\n",
+    "      highsix.HighSixClient.tick(this);\n",
     "client key/tick hook",
 )
 
@@ -50,7 +50,7 @@ gui = game / "net/minecraft/client/gui/Gui.java"
 insert_once(
     gui,
     "      net.lax1dude.eaglercraft.v1_8.touch_gui.TouchControls26.extractRenderState(this.minecraft, graphics);",
-    "      highsix.HighSixClient.renderHud(this.minecraft, graphics);\\n",
+    "      highsix.HighSixClient.renderHud(this.minecraft, graphics);\n",
     "HUD render hook",
 )
 
