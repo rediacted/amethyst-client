@@ -94,3 +94,18 @@ h1{font-size:25px;letter-spacing:-.7px;margin:5px 0 2px;font-weight:800}
 .game-hint{font-size:10px;line-height:1.6;color:#bea5a9;margin:10px 2px 0}
 .game-hint strong{color:var(--accent2)}
 @media(max-width:680px){.play-heading{align-items:flex-start;flex-direction:column}.game-stage{height:68vh;min-height:360px}.game-toolbar input{min-width:100%}.game-toolbar label{width:100%}}
+
+/* HighSix browser-side HUD overlay */
+.highsix-hud{position:absolute;z-index:3;top:14px;left:14px;min-width:112px;padding:8px;border:1px solid rgba(var(--accent-rgb),.9);border-radius:9px;background:rgba(10,7,10,.88);box-shadow:0 5px 22px #0009,0 0 14px rgba(var(--accent-rgb),.18);backdrop-filter:blur(8px);font:11px/1.3 ui-monospace,SFMono-Regular,Consolas,monospace;color:#fff;pointer-events:auto;user-select:none}
+.highsix-hud[hidden],.hud-widget[hidden]{display:none}
+.hud-titlebar{display:flex;align-items:center;gap:6px;padding:2px 2px 7px;border-bottom:1px solid #54232d;color:#ffd9de;font-size:9px;font-weight:800;letter-spacing:1px;cursor:grab;touch-action:none}
+.hud-titlebar:active{cursor:grabbing}
+.hud-brand-dot{width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--accent)}
+.hud-runtime-label{margin-left:auto;color:#d48b95;font-size:7px;letter-spacing:.5px}
+.hud-widget{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:5px 2px 0;color:#e8cbd0;font-size:10px}
+.hud-widget strong{color:#fff;font-size:11px}
+.hud-keys{display:flex;flex-direction:column;align-items:center;gap:3px;padding-top:7px}
+.key-row{display:flex;gap:3px}
+.key{display:grid;place-items:center;width:19px;height:19px;border:1px solid #71404a;border-radius:4px;background:#25151a;color:#f7dce0;font-size:9px;font-weight:800}
+.key.pressed{background:var(--accent);border-color:#ff9daa;color:white;box-shadow:0 0 9px rgba(var(--accent-rgb),.6)}
+.hud-runtime-note{max-width:180px;padding-top:6px;margin-top:5px;border-top:1px solid #54232d;color:#bc9299;font-size:8px;line-height:1.35}
