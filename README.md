@@ -20,7 +20,7 @@ Open `index.html` in a browser, or enable GitHub Pages from **Settings → Pages
 
 The public preview URL is:
 
-`https://rediacted.github.io/amethyst-client/`
+`https://rediacted.github.io/highsix-client/`
 
 ## Next engineering step
 
