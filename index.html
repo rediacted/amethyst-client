@@ -59,6 +59,13 @@
           <a class="secondary-button" id="openGame" href="https://eaglercraft-26-2-u1-cdn.u2471966200.workers.dev/eaglercraft-26.2-u1.html?v=u1" target="_blank" rel="noopener noreferrer">Open separately ↗</a>
         </div>
         <div class="game-stage">
+          <div class="highsix-hud" id="highsixHud" aria-label="HighSix browser overlay">
+            <div class="hud-titlebar" id="hudDragHandle"><span class="hud-brand-dot"></span> HIGHSIX HUD <span class="hud-runtime-label">BROWSER OVERLAY</span></div>
+            <div class="hud-widget" id="hudFps" data-hud="fps"><span>FPS</span><strong id="hudFpsValue">--</strong></div>
+            <div class="hud-widget" id="hudCps" data-hud="cps"><span>CPS</span><strong id="hudCpsValue">0</strong></div>
+            <div class="hud-widget hud-keys" id="hudKeys" data-hud="keystrokes"><span class="key" data-key="w">W</span><span class="key-row"><span class="key" data-key="a">A</span><span class="key" data-key="s">S</span><span class="key" data-key="d">D</span></span></div>
+            <div class="hud-runtime-note" id="hudRuntimeNote">Waiting for page input · game iframe is isolated</div>
+          </div>
           <iframe id="gameFrame" title="Eaglercraft 26.2 game" src="https://eaglercraft-26-2-u1-cdn.u2471966200.workers.dev/eaglercraft-26.2-u1.html?v=u1" allow="fullscreen; autoplay; gamepad; microphone; clipboard-read; clipboard-write" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
         </div>
         <p class="game-hint">If the game does not appear here, use <strong>Open separately</strong>. Some school networks block the external game host. The frame loads a separately hosted Eaglercraft 26.2 build; the HighSix module toggles are not connected to the game yet.</p>
