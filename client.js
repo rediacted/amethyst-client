@@ -191,6 +191,57 @@ $("#loadGame").addEventListener("click",()=>{
   }catch{toast("Enter a valid https:// game address");}
 });
 $("#gameUrl").addEventListener("keydown",e=>{if(e.key==="Enter")$("#loadGame").click();});
+// HighSix browser-side HUD foundation. This measures the HighSix page only;
+// cross-origin game iframe telemetry is intentionally not claimed.
+const hudElements={fps:$("#hudFps"),cps:$("#hudCps"),keystrokes:$("#hudKeys")};
+const hudState={frames:0,lastFrame:performance.now(),fps:0,clicks:[],keys:new Set(),drag:null};
+function syncHudVisibility(){
+  for(const [id,el] of Object.entries(hudElements)){if(el)el.hidden=!state.enabled[id];}
+  const any=Object.values(hudElements).some(el=>el&&!el.hidden);
+  $("#highsixHud").hidden=!any;
+}
+function hudFrame(now){
+  hudState.frames++;
+  const elapsed=now-hudState.lastFrame;
+  if(elapsed>=500){hudState.fps=Math.round(hudState.frames*1000/elapsed);hudState.frames=0;hudState.lastFrame=now;$("#hudFpsValue").textContent=String(hudState.fps);}
+  hudState.clicks=hudState.clicks.filter(t=>now-t<1000);
+  $("#hudCpsValue").textContent=String(hudState.clicks.length);
+  requestAnimationFrame(hudFrame);
+}
+requestAnimationFrame(hudFrame);
+document.addEventListener("pointerdown",e=>{
+  if(e.target.closest("#hudDragHandle"))return;
+  hudState.clicks.push(performance.now());
+});
+document.addEventListener("keydown",e=>{
+  const key=e.key.toLowerCase();
+  if(["w","a","s","d"].includes(key)){hudState.keys.add(key);document.querySelectorAll(".key").forEach(el=>el.classList.toggle("pressed",hudState.keys.has(el.dataset.key)));}
+});
+document.addEventListener("keyup",e=>{
+  const key=e.key.toLowerCase();hudState.keys.delete(key);
+  document.querySelectorAll(".key").forEach(el=>el.classList.toggle("pressed",hudState.keys.has(el.dataset.key)));
+});
+window.addEventListener("blur",()=>{hudState.keys.clear();document.querySelectorAll(".key").forEach(el=>el.classList.remove("pressed"));});
+const hudHandle=$("#hudDragHandle"),hudPanel=$("#highsixHud"),hudStage=$(".game-stage");
+hudHandle.addEventListener("pointerdown",e=>{
+  if(e.button!==0)return;
+  const r=hudPanel.getBoundingClientRect(),s=hudStage.getBoundingClientRect();
+  hudState.drag={x:e.clientX-r.left,y:e.clientY-r.top,stage:s};
+  hudHandle.setPointerCapture(e.pointerId);
+});
+hudHandle.addEventListener("pointermove",e=>{
+  if(!hudState.drag)return;
+  const s=hudStage.getBoundingClientRect();
+  const left=Math.max(0,Math.min(s.width-hudPanel.offsetWidth,e.clientX-s.left-hudState.drag.x));
+  const top=Math.max(0,Math.min(s.height-hudPanel.offsetHeight,e.clientY-s.top-hudState.drag.y));
+  hudPanel.style.left=left+"px";hudPanel.style.top=top+"px";hudPanel.style.right="auto";
+});
+hudHandle.addEventListener("pointerup",()=>{hudState.drag=null;});
+hudHandle.addEventListener("pointercancel",()=>{hudState.drag=null;});
+const originalRenderModules=renderModules;
+renderModules=function(){originalRenderModules();syncHudVisibility();};
+syncHudVisibility();
+
 const legacyAccents={"#bd8cff":"#e43b4f","#e39bff":"#b92035","#9e9cff":"#ff7483"};
 if(legacyAccents[state.accent])state.accent=legacyAccents[state.accent];
 if(state.accent)setAccent(state.accent);
