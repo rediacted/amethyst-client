@@ -38,3 +38,10 @@ The **Play** tab currently embeds the earlier Eaglercraft 26.2 U1 web client end
 The 26.2 mod-loader repository also has a successful standalone build artifact/release, but its HTML is about 141.5 MB. It is not included in this Pages repository because it exceeds GitHub's ordinary single-file limit. Hosting that custom build inside HighSix requires a separate large-file host (for example, an R2 bucket or equivalent) and a stable URL.
 
 HighSix's module menu is still a UI prototype and does not inject into or control the game iframe.
+
+
+## HighSix HUD foundation (browser overlay)
+
+The Play screen now includes a draggable HighSix overlay with browser-page frame-rate sampling, page-side click-rate sampling, and WASD key highlighting. HUD widgets follow their existing HUD module switches.
+
+**Important limitation:** these are measurements from the HighSix page, not from Minecraft. The game is loaded in a cross-origin iframe, so browser security prevents this page from reading its live FPS, coordinates, inventory, ping, or keyboard/mouse events inside the game frame. The overlay labels this limitation rather than pretending those values are live game data. A genuine in-game HUD still requires a permitted game runtime integration.
